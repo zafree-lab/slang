@@ -768,6 +768,7 @@ add_subdirectory(source/slang-core-module)
 add_subdirectory(source/slang-glsl-module)
 add_subdirectory(source/slang)
 add_subdirectory(source/slangc)
+add_subdirectory(source/slang-c-api)
 if(TARGET slangc)
     # Keep DXC runtime artifacts and headers staged for targeted slangc builds.
     foreach(_dxc_stage_target copy-dxcompiler copy-dxil stage-dxc-headers)
@@ -784,7 +785,9 @@ if(SLANG_BUILD_MONOLITHIC_STANDARD_MODULE_LIBRARY)
     # is already populated.
     add_subdirectory(source/slang-monolithic-standard-module-library)
 endif()
-add_subdirectory(examples)
+if(SLANG_ENABLE_EXAMPLES AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/examples")
+    add_subdirectory(examples)
+endif()
 
 #
 # Packaging
@@ -913,11 +916,13 @@ if(
     )
 endif()
 
-install(
-    DIRECTORY "${slang_SOURCE_DIR}/docs/"
-    DESTINATION share/doc/slang
-    PATTERN ".*" EXCLUDE
-)
+if(EXISTS "${slang_SOURCE_DIR}/docs")
+    install(
+        DIRECTORY "${slang_SOURCE_DIR}/docs/"
+        DESTINATION share/doc/slang
+        PATTERN ".*" EXCLUDE
+    )
+endif()
 include(SlangUserSkills)
 slang_install_user_skills()
 include(CPack)
